@@ -28,6 +28,7 @@ import { motion } from "framer-motion";
 export default function CalculatorPage() {
   const [subjects, setSubjects] = useState<SubjectAttendance[]>([]);
   const [loadingSubjects, setLoadingSubjects] = useState(true);
+  const [hasSyncedSubjects, setHasSyncedSubjects] = useState(false);
   const [selectedSubjectIdx, setSelectedSubjectIdx] = useState<string>("overall");
 
   const [conducted, setConducted] = useState<number>(60);
@@ -47,6 +48,7 @@ export default function CalculatorPage() {
         const attData = await fetchAttendance();
         if (attData.subjects && attData.subjects.length > 0) {
           setSubjects(attData.subjects);
+          setHasSyncedSubjects(true);
           const totalConducted = attData.subjects.reduce((sum, s) => sum + s.total, 0);
           const totalAttended = attData.subjects.reduce((sum, s) => sum + s.attended, 0);
           if (totalConducted > 0) {
@@ -69,8 +71,8 @@ export default function CalculatorPage() {
       setSelectedSubjectIdx("overall");
       const totalConducted = subjects.reduce((sum, s) => sum + s.total, 0);
       const totalAttended = subjects.reduce((sum, s) => sum + s.attended, 0);
-      setConducted(totalConducted || 60);
-      setAttended(totalAttended || 51);
+      setConducted(subjects.length > 0 ? totalConducted : 60);
+      setAttended(subjects.length > 0 ? totalAttended : 51);
     } else {
       setSelectedSubjectIdx(idxStr);
       const idx = Number(idxStr);
@@ -122,6 +124,7 @@ export default function CalculatorPage() {
         </div>
 
         <div className="space-y-6">
+          <p role="status" className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 text-sm text-slate-600 dark:text-slate-300">{loadingSubjects ? "Checking available attendance records…" : hasSyncedSubjects ? "Loaded from your enrolled subjects. Edited values are hypothetical estimates." : "Sample values only — enter your actual attendance to calculate an estimate. This is not an official eligibility decision."}</p>
           {/* Quick-load from student enrolled subjects */}
           {subjects.length > 0 && (
             <div className="bg-white dark:bg-slate-900/90 rounded-2xl p-4 border border-slate-200/90 dark:border-slate-800/80 shadow-[0_2px_12px_rgba(15,43,92,0.04)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.3)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
